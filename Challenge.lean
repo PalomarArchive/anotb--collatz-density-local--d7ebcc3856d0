@@ -7,16 +7,11 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Explicit positive density for Collatz convergence at `1 / 2^2^2^87`
+# A local positive-density theorem for Collatz convergence
 
-Kenny Lau proved, and AxiomMath/CollatzPositiveDensity formalised, that for every `N` at least
-`⌊N / 2^2^2^163⌋` of the `n < N` reach `1` within `⌊10.46 log n⌋` Collatz steps, and that the
-same count of odd `n < N` do so while also reaching `1` within `⌊3.4881 log n⌋` accelerated
-Collatz (Syracuse) steps.
-
-This file states both theorems with the constant `1 / 2^2^2^87`, with no hypotheses. The step
-bounds, the counting convention and the three definitions are those of the upstream challenge;
-the definitions are copied word for word.
+The interval is open at both ends. The density is relative to N and both
+time bounds use the natural logarithm of the starting integer. The maps
+and reachability predicate are the upstream definitions.
 -/
 
 @[expose] public section
@@ -37,21 +32,14 @@ power of 2 that divides `3n + 1`. -/
 def collatzAccel (n : ℕ) : ℕ :=
   (3 * n + 1) / 2 ^ padicValNat 2 (3 * n + 1)
 
-namespace Collatz87
+namespace CollatzLocal
 
-/-- **Ordinary clock.** For every `N`, at least `⌊N / 2^2^2^87⌋` of the `n < N` reach `1` in at
-most `⌊10.46 log n⌋` Collatz steps. -/
-theorem positive_density_collatz_reaches_one (N : ℕ) :
-    ⌊(1 / 2 ^ 2 ^ 2 ^ 87 : ℚ) * N⌋₊ ≤
-    #{n ∈ range N | ReachWithin collatz 1 n ⌊(10.46 : ℝ) * Real.log n⌋₊} :=
+/-- Odd starts strictly between N/5 and N reaching 1 within both time bounds. -/
+theorem localized_positive_density (N : ℕ) :
+    ⌊(1 / 2 ^ 2 ^ (139 * 10 ^ 24) : ℚ) * N⌋₊ ≤
+    #{n ∈ range N | N < 5 * n ∧ Odd n ∧
+      ReachWithin collatz 1 n ⌊(10.42818 : ℝ) * Real.log n⌋₊ ∧
+      ReachWithin collatzAccel 1 n ⌊(3.47606 : ℝ) * Real.log n⌋₊} :=
   sorry
 
-/-- **Both clocks.** For every `N`, at least `⌊N / 2^2^2^87⌋` of the odd `n < N` reach `1` in at
-most `⌊10.46 log n⌋` Collatz steps and in at most `⌊3.4881 log n⌋` accelerated Collatz steps. -/
-theorem positive_density_collatz_and_collatzAccel_reaches_one (N : ℕ) :
-    ⌊(1 / 2 ^ 2 ^ 2 ^ 87 : ℚ) * N⌋₊ ≤
-    #{n ∈ range N | Odd n ∧ ReachWithin collatz 1 n ⌊(10.46 : ℝ) * Real.log n⌋₊ ∧
-      ReachWithin collatzAccel 1 n ⌊(3.4881 : ℝ) * Real.log n⌋₊} :=
-  sorry
-
-end Collatz87
+end CollatzLocal

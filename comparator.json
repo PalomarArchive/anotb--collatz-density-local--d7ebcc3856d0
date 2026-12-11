@@ -1,10 +1,7 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": [
-    "Collatz87.positive_density_collatz_reaches_one",
-    "Collatz87.positive_density_collatz_and_collatzAccel_reaches_one"
-  ],
+  "theorem_names": ["CollatzLocal.localized_positive_density"],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "enable_nanoda": true

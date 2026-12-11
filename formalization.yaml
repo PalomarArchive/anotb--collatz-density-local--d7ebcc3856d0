@@ -1,17 +1,14 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: 'Explicit positive density for Collatz convergence at 1/2^2^2^87'
-  description: A Lean proof that for every N at least ⌊N/2^2^2^87⌋ of the odd n < N reach 1 within
-    ⌊10.46 log n⌋ Collatz steps and within ⌊3.4881 log n⌋ accelerated Collatz steps, with no
-    hypotheses. This improves the constant 1/2^2^2^163 of Kenny Lau's explicit positive-density
-    theorem for target 1, as formalized by Axiom Math, and also gives the ordinary clock alone. Lau's
-    3-adic density chain is run at fixed binary time, which lowers the conductor from about 2^162 to
-    about 2^121.58 (the schedule row B). The seed is a multi-step backward Syracuse seed at that
-    conductor, obtained from a Fourier covering argument on ZMod 3^n. Its window sums of
-    e(a 2^x/3^t) are bounded by an explicit finite-window theorem proved here by the classical
-    Vinogradov mean-value method and Korobov's double-sum argument, with explicit constants, at
-    conductors above 40ℓ, and by elementary 3-adic van der Corput differencing below.
+  name: 'A local positive-density theorem for Collatz convergence'
+  description: |
+    For every natural N, at least ⌊N / 2^(2^e)⌋ odd n strictly between N/5 and N
+    reach 1 in at most ⌊10.42818 ln n⌋ ordinary steps and ⌊3.47606 ln n⌋ Syracuse
+    steps, where e = 139 × 10^24. The two times apply to the same integers.
+    This strengthens the earlier e = 2^87 count by keeping the lower endpoint
+    of the source interval, using a smaller seed time allowance, and checking
+    a new schedule with a shorter initial block. The proof uses no GPU data.
   authors:
   - Rahil Banthia
   license: Apache-2.0
@@ -29,22 +26,29 @@ sources:
   authors:
   - Rahil Banthia
   type: paper
-  relationship: formalizes
-  note: Companion paper. Its Theorem thm:k87 (Row B, density 1/2^2^2^87) is the statement proved
-    here. The window bounds follow Section 9 (explicit finite windows by the classical Vinogradov
-    method), Theorem thm:kf-window with b ≥ 1176 N_*^2, applied with ℓ = 5·2^84 and
-    b = ⌊(ℓ − 12)/3⌋.
+  id: https://github.com/anotb/collatz-density/blob/f9064f68835adfdb3adbb6f27ca8043e6b86d848/collatz-density.pdf
+  relationship: adapts
+  note: |
+    The starting point is the fixed binary time argument and the finite-window
+    theorem of Section 9 for exponent 87. Here the block length, seed depth,
+    interval, exponent and time constants are changed.
+- title: Explicit positive density for Collatz convergence at 1/2^2^2^87
+  authors:
+  - Rahil Banthia
+  type: other
+  id: https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce
+  relationship: adapts
+  license: Apache-2.0
+  note: Level/Advance/Window.lean adapts the proofs in FixedTime/Clock and FixedTime/Main.
+    Level/Advance/Density.lean uses the kernel budget checker and the uniform windows.
 - title: Explicit positive lower density for the Collatz Conjecture
   authors:
   - Kenny Lau
   id: https://hexagonmath.org/2610.00249
   type: paper
   relationship: adapts
-  note: Lau's Corollary 1.2 is the t = 1 case of Theorem 1.3 with density 1/2^2^2^163. This project
-    keeps its statement and step bounds, runs the density chain at fixed binary time and replaces
-    the seed, which improves the constant to 1/2^2^2^87. The transfer, mixing, census and Lemma 6.5
-    estimates are Lau's, used through the upstream formalization. The general-target theorems are
-    not improved and are not restated.
+  note: The target is 1 as in Corollary 1.2. The same map and step conventions are
+    used with a shorter interval, a larger count and smaller time bounds.
 - title: 'CollatzPositiveDensity: Lean formalization of Lau''s theorem'
   authors:
   - Kenny Lau
@@ -87,6 +91,9 @@ sources:
     reproved here with explicit constants (Level/KorobovProof/Holder.lean, Shift.lean). Korobov's
     Theorem 4 is neither assumed nor used.
 related_formalizations:
+- id: https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce
+  relationship: builds-on
+  note: All earlier proof modules are retained. The new count is in Level/Advance.
 - id: https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42
   relationship: builds-on
   note: Palomar entry PALOMAR-2026-10-15-000013 registers the earlier upstream commit 3a38bfb; the
@@ -104,10 +111,11 @@ related_formalizations:
   note: The same statements at 1/2^2^2^156. Its Level library (the multi-step seed, the covering
     argument, the van der Corput levels and the parametric chain) is included here.
 status:
-  scope: 'Proves the t = 1 statements of the upstream challenge with the constant 1/2^2^2^87: the
-    joint ordinary and accelerated clock count, and the ordinary clock alone, with no hypotheses.
-    The general-target theorems of the upstream challenge are not restated. Two intentional
-    Challenge proof holes state the targets.'
+  scope: |
+    One hypothesis-free theorem on the number of odd starts in (N/5,N).
+    The Challenge has one intentional hole. The separate Gpu module is outside
+    the submitted theorem. It checks interval arithmetic on the level-26
+    transcript, not the underlying sweep, and is not needed by Solution.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -118,9 +126,17 @@ automation:
   methods:
   - method: agent
     models:
+    - gpt-6.3-astra
+    framework: Codex through T3 Code
+    tool_setup: Adapted the Lean census and time estimates, optimized the schedule
+      and seed parameters, generated witnesses, ran the Lean builds and checked axioms.
+      Another instance independently reviewed the local theorem and source dependencies.
+      An auxiliary module compares rational upper bounds from the hybrid transcript.
+  - method: agent
+    models:
     - claude-opus-5-5
     framework: Claude Code through T3 Code
-    tool_setup: 'Claude agents wrote all of the Lean proofs added here. Level/KorobovProof (16
+    tool_setup: 'Claude agents wrote the earlier Lean proofs through exponent 87. Level/KorobovProof (16
       files) formalizes the finite-window theorem of the companion paper''s Section 9: the rational
       Fourier operator bounds, the Hölder double-sum inequality, the moment identity on finite
       grids, factorial clearing and the reduced denominators, the shift average, the integer
@@ -150,38 +166,27 @@ automation:
   notes: Rahil Banthia directed the work and maintains the project. Lau's paper and the upstream
     formalization are credited in the sources and NOTICE.
 fidelity:
-  divergences: Both statements preserve Lau's definitions, counting convention and clock bounds.
-    The density constant is improved to 1/2^2^2^87. There are no hypotheses. The Lean window proof
-    follows Section 9 of the paper with two changes of bookkeeping that do not affect the
-    statement. Degrees below 1000 use a cruder axis bound, sufficient there because b ≥ 2^69. The
-    normalized double-sum bound is 1/82 instead of 3^(-21/5), which still gives 1/81 per window.
+  divergences: |
+    The theorem narrows the counted interval from [0,N) to (N/5,N), replaces
+    2^87 by 139 × 10^24 in the double exponential, and reduces the constants
+    10.46 and 3.4881 to 10.42818 and 3.47606 respectively. The counting
+    denominator remains N. No assumptions are added. This is an adaptation
+    of the earlier result, not the separate odd-count argument.
 review:
   status: agent-reviewed
   reviewers:
-  - Anthropic Claude (claude-opus-5-5, via Claude Code)
-  - Google Gemini (gemini-4-neon, via Antigravity)
-  notes: A Claude referee re-derived every section of the written finite-window argument and checked
-    its constants and the Row B 87 certificate by exact arithmetic; a Gemini referee reviewed it
-    independently. A separate Claude agent rebuilt all 16 Level/KorobovProof modules from scratch
-    under memory caps, printed the axioms of density_87 and density_90 (propext, Classical.choice,
-    Quot.sound), and audited the statements against the paper's Section 9 parameters, finding no
-    loopholes and no statement drift. The Level/FixedTime chain and the seed were reviewed with the
-    1/2^2^2^116 package. No human mathematician has reviewed the proof.
+  - OpenAI GPT-6.3 Astra (via Codex)
+  notes: A separate agent compared Challenge and Solution, the imported definitions,
+    the interval, exponents, time conventions and separation from the GPU argument.
+    No human review is claimed.
 alignment:
-  namespace: Collatz87
+  namespace: CollatzLocal
   statements:
-  - source: Paper Theorem thm:k87; Lau, Corollary 1.2 (ordinary clock), constant improved to
-      1/2^2^2^87
-    lean: Collatz87.positive_density_collatz_reaches_one
+  - source: Localized strengthening of the previous fixed binary time theorem for target 1
+    lean: CollatzLocal.localized_positive_density
     module: Solution
     status: proved
-    note: Proved by CollatzPosDens.Level.KorobovProof.density_87_collatz.
-  - source: Paper Theorem thm:k87; Lau, Corollary 1.2 (both clocks, odd n), constant improved to
-      1/2^2^2^87
-    lean: Collatz87.positive_density_collatz_and_collatzAccel_reaches_one
-    module: Solution
-    status: proved
-    note: Proved by CollatzPosDens.Level.KorobovProof.density_87.
+    note: Proved by CollatzPosDens.Level.FixedTime.localized_density.
 acknowledgements: Kenny Lau and Axiom Math for the theorem and its formalization; Cinna Davis for
   the seed construction; the classical exponential-sum methods of Vinogradov, Linnik, Karatsuba and
   Korobov; Mathlib, Lean and Comparator developers.

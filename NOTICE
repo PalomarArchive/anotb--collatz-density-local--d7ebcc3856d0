@@ -1,4 +1,4 @@
-Explicit positive density for Collatz convergence at 1/2^2^2^87
+A local positive-density theorem for Collatz convergence
 Copyright 2026 Rahil Banthia. Apache License, Version 2.0.
 
 This work builds on Kenny Lau's paper "Explicit positive lower density for the
@@ -16,9 +16,13 @@ and six modules not imported by the proofs are omitted.
 
 Challenge.lean copies the definitions collatz, ReachWithin and collatzAccel word
 for word from the upstream Challenge/Basic.lean and adapts its t = 1 statements.
-The constant is new.
+The interval, time bounds and density are strengthened.
 
 Added by Rahil Banthia, with AI assistance as disclosed in formalization.yaml:
+- Level/Advance/: the localized census and revised parameters, based on
+  https://github.com/anotb/collatz-density-87 at b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce.
+  The separate Gpu module uses rational bounds from the level-26 transcript
+  of https://github.com/anotb/collatz-hybrid-certificate.
 - Level/KorobovProof/: the explicit finite-window theorem by the classical
   Vinogradov mean-value method and Korobov's double-sum argument, and the
   assembly of the density 1/2^2^2^87 (16 files);
