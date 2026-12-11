@@ -69,8 +69,10 @@ private theorem back {q m : ℕ} {a : ℤ} (ha : ¬ (3 : ℤ) ∣ a)
     ∀ i, j < i → i ≤ m → ∀ z : ℤ, ¬ (3 : ℤ) ∣ z →
     (fiber (q + 62 * i) (fun x => ¬ Routes q a i x) z).Nonempty →
     (fiber (q + 62 * j) (fun x => ¬ Routes q a j x) a).Nonempty ∧
-      loss (q + 62 * j) (fiber (q + 62 * j) (fun x => ¬ Routes q a j x) a).card * scale (q + 62 * i) ≤
-      loss (q + 62 * i) (fiber (q + 62 * i) (fun x => ¬ Routes q a i x) z).card * scale (q + 62 * j) := by
+      loss (q + 62 * j) (fiber (q + 62 * j) (fun x => ¬ Routes q a j x) a).card *
+        scale (q + 62 * i) ≤
+      loss (q + 62 * i) (fiber (q + 62 * i) (fun x => ¬ Routes q a i x) z).card *
+        scale (q + 62 * j) := by
   intro i
   induction i with
   | zero => intro hi; exact (Nat.not_lt_zero _ hi).elim
@@ -93,8 +95,8 @@ private theorem back {q m : ℕ} {a : ℤ} (ha : ¬ (3 : ℤ) ∣ a)
     linear_combination hu + hv
 
 private theorem all_at_aux {q i j : ℕ} (hj : j < i)
-    (hr : 2 ^ 250 ≤ q + 62 * j) (hr' : q + 62 * j ≤ 2 ^ 251)
-    (hn : 2 ^ 65536 ≤ q + 62 * i) (hsize : ∀ k, k ≤ i → Size (q + 62 * k))
+    (hr : 2 ^ 224 ≤ q + 62 * j) (hr' : q + 62 * j ≤ 2 ^ 225)
+    (hn : 2 ^ 1273 ≤ q + 62 * i) (hsize : ∀ k, k ≤ i → Size (q + 62 * k))
     (hq : 2 ^ 120 ≤ q) (hq' : q ≤ 2 ^ 122)
     (hc : ∀ n, Size n → Covers n)
     (hl : ∀ (a : ℤ) (i : ℕ), Link (q + 62 * i) (Routes q a i) (Routes q a (i + 1))) :
@@ -121,21 +123,21 @@ private theorem all_at_aux {q i j : ℕ} (hj : j < i)
 theorem all_at {q : ℕ} (hq : 2 ^ 120 ≤ q) (hq' : q ≤ 2 ^ 122)
     (hc : ∀ n, Size n → Covers n)
     (hl : ∀ (a : ℤ) (i : ℕ), Link (q + 62 * i) (Routes q a i) (Routes q a (i + 1))) :
-    AllRoutes q (2 ^ 65531) := by
-  let j : ℕ := 2 ^ 245
-  let i : ℕ := 2 ^ 65531
+    AllRoutes q (2 ^ 1268) := by
+  let j : ℕ := 2 ^ 219
+  let i : ℕ := 2 ^ 1268
   have hj : j < i := Nat.pow_lt_pow_right (by decide) (by decide)
-  have hr : 2 ^ 250 ≤ q + 62 * j := by unfold j; omega
-  have hr' : q + 62 * j ≤ 2 ^ 251 := by unfold j; omega
-  have hn : 2 ^ 65536 ≤ q + 62 * i := by
-    rw [show 65536 = 5 + 65531 by decide, pow_add]
+  have hr : 2 ^ 224 ≤ q + 62 * j := by unfold j; omega
+  have hr' : q + 62 * j ≤ 2 ^ 225 := by unfold j; omega
+  have hn : 2 ^ 1273 ≤ q + 62 * i := by
+    rw [show 1273 = 5 + 1268 by decide, pow_add]
     exact (Nat.mul_le_mul_right i (by decide : (2 : ℕ) ^ 5 ≤ 62)).trans (Nat.le_add_left _ _)
   have hsize : ∀ k, k ≤ i → Size (q + 62 * k) := by
     intro k hk
     refine ⟨hq.trans (Nat.le_add_right _ _), ?_⟩
     have ht : q ≤ i := hq'.trans (Nat.pow_le_pow_right (by decide) (by decide))
     calc q + 62 * k ≤ 2 ^ 6 * i := by omega
-         _ = 2 ^ (6 + 65531) := (pow_add _ _ _).symm
+         _ = 2 ^ (6 + 1268) := (pow_add _ _ _).symm
          _ ≤ 2 ^ 70000 := Nat.pow_le_pow_right (by decide) (by decide)
   exact all_at_aux hj hr hr' hn hsize hq hq' hc hl
 

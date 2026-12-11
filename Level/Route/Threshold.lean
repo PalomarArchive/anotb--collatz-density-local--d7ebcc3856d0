@@ -13,23 +13,20 @@ comparison of real exponents.
 
 namespace Route
 
-private theorem log_period_le (n : ℕ) : Real.log (P n : ℝ) ≤ 2 * (n : ℝ) := by
+set_option exponentiation.threshold 300
+
+private theorem log_period_le (n : ℕ) : Real.log (P n : ℝ) ≤ (9 / 8) * (n : ℝ) := by
   unfold P
   rw [Nat.cast_pow, Nat.cast_ofNat, Real.log_pow]
-  have h3 : Real.log 3 ≤ 2 := by
-    calc
-      _ ≤ (3 : ℝ) - 1 := Real.log_le_sub_one_of_pos (by norm_num)
-      _ = 2 := by norm_num
+  have h3 : Real.log 3 ≤ 9 / 8 := by linarith [Real.log_three_lt_d9]
   calc
-    _ ≤ (((n - 1 : ℕ) : ℝ)) * 2 := mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg _)
-    _ ≤ (n : ℝ) * 2 := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.sub_le n 1))
+    _ ≤ (((n - 1 : ℕ) : ℝ)) * (9 / 8) := mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg _)
+    _ ≤ (n : ℝ) * (9 / 8) := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.sub_le n 1))
       (by norm_num)
     _ = _ := mul_comm _ _
 
-private theorem half_le_log_two : (1 / 2 : ℝ) ≤ Real.log 2 := by
-  calc
-    _ = 1 - (2 : ℝ)⁻¹ := by norm_num
-    _ ≤ _ := Real.one_sub_inv_le_log_of_pos (by norm_num)
+private theorem log_two_lb : (2 / 3 : ℝ) ≤ Real.log 2 := by
+  linarith [Real.log_two_gt_d9]
 
 private theorem cast_pow_lower {n a : ℕ} (h : 2 ^ a ≤ n) :
     (2 : ℝ) ^ a ≤ (n : ℝ) := by
@@ -55,47 +52,46 @@ private theorem rpow_lower {x y : ℝ} {a b : ℕ} (h : (2 : ℝ) ^ a ≤ x)
 
 /-- The initial period cost fits below the intermediate threshold. -/
 theorem good_threshold {q r : ℕ} (hq : 2 ^ 120 ≤ q) (hq' : q ≤ 2 ^ 122)
-    (hr : 2 ^ 250 ≤ r) :
-    Real.log (P q : ℝ) * ((q : ℝ) ^ (201 / 200 : ℝ)) <
-      Real.log 2 * ((r : ℝ) ^ (201 / 200 : ℝ)) := by
+    (hr : 2 ^ 224 ≤ r) :
+    Real.log (P q : ℝ) * ((q : ℝ) ^ (487 / 400 : ℝ)) <
+      Real.log 2 * ((r : ℝ) ^ (487 / 400 : ℝ)) := by
   have hq₀ : 0 ≤ (q : ℝ) := le_trans (by positivity) (cast_pow_lower hq)
   have hq₁ : (q : ℝ) ≤ 2 ^ 122 := by exact_mod_cast hq'
-  have hq₂ : (q : ℝ) ^ (201 / 200 : ℝ) ≤ 2 ^ 124 :=
+  have hq₂ : (q : ℝ) ^ (487 / 400 : ℝ) ≤ 2 ^ 149 :=
     rpow_upper hq₀ hq₁ (by norm_num) (by norm_num)
-  have hr₁ : (2 : ℝ) ^ 250 ≤ (r : ℝ) ^ (201 / 200 : ℝ) :=
+  have hr₁ : (2 : ℝ) ^ 272 ≤ (r : ℝ) ^ (487 / 400 : ℝ) :=
     rpow_lower (cast_pow_lower hr) (by norm_num) (by norm_num)
   calc
-    _ ≤ (2 * 2 ^ 122 : ℝ) * 2 ^ 124 :=
+    _ ≤ (9 / 8 * 2 ^ 122 : ℝ) * 2 ^ 149 :=
       mul_le_mul ((log_period_le q).trans (mul_le_mul_of_nonneg_left hq₁ (by norm_num)))
         hq₂ (Real.rpow_nonneg hq₀ _) (by positivity)
-    _ < (1 / 2 : ℝ) * 2 ^ 250 := by norm_num
-    _ ≤ _ := mul_le_mul half_le_log_two hr₁ (by positivity) (Real.log_nonneg (by norm_num))
+    _ < (2 / 3 : ℝ) * 2 ^ 272 := by norm_num
+    _ ≤ _ := mul_le_mul log_two_lb hr₁ (by positivity) (Real.log_nonneg (by norm_num))
 
 /-- At the final precision the extra exponent pays for the intermediate cost. -/
-theorem bad_threshold {r n : ℕ} (hr : 2 ^ 250 ≤ r) (hr' : r ≤ 2 ^ 251)
-    (hn : 2 ^ 65536 ≤ n) :
-    Real.log (P n : ℝ) * ((r : ℝ) ^ (201 / 200 : ℝ)) <
-      Real.log 2 * ((n : ℝ) ^ (201 / 200 : ℝ)) := by
+theorem bad_threshold {r n : ℕ} (hr : 2 ^ 224 ≤ r) (hr' : r ≤ 2 ^ 225)
+    (hn : 2 ^ 1273 ≤ n) :
+    Real.log (P n : ℝ) * ((r : ℝ) ^ (487 / 400 : ℝ)) <
+      Real.log 2 * ((n : ℝ) ^ (487 / 400 : ℝ)) := by
   have hr₀ : 0 ≤ (r : ℝ) := le_trans (by positivity) (cast_pow_lower hr)
-  have hr₁ : (r : ℝ) ≤ 2 ^ 251 := by exact_mod_cast hr'
-  have hr₂ : (r : ℝ) ^ (201 / 200 : ℝ) ≤ 2 ^ 254 :=
+  have hr₁ : (r : ℝ) ≤ 2 ^ 225 := by exact_mod_cast hr'
+  have hr₂ : (r : ℝ) ^ (487 / 400 : ℝ) ≤ 2 ^ 274 :=
     rpow_upper hr₀ hr₁ (by norm_num) (by norm_num)
   have hn₀ : 0 < (n : ℝ) := lt_of_lt_of_le (by positivity) (cast_pow_lower hn)
-  have hn₁ : (2 : ℝ) ^ 320 ≤ (n : ℝ) ^ (1 / 200 : ℝ) :=
+  have hn₁ : (2 : ℝ) ^ 276 ≤ (n : ℝ) ^ (87 / 400 : ℝ) :=
     rpow_lower (cast_pow_lower hn) (by norm_num) (by norm_num)
-  have gap : (2 * 2 ^ 254 : ℝ) < 1 / 2 * 2 ^ 320 := by
-    rw [show (320 : ℕ) = 66 + 254 from rfl, pow_add, ← mul_assoc]
-    exact mul_lt_mul_of_pos_right (by norm_num) (by positivity)
+  have gap : (9 / 8 * 2 ^ 274 : ℝ) < 2 / 3 * 2 ^ 276 := by
+    norm_num
   calc
-    _ ≤ 2 * (n : ℝ) * 2 ^ 254 :=
+    _ ≤ 9 / 8 * (n : ℝ) * 2 ^ 274 :=
       mul_le_mul (log_period_le n) hr₂ (Real.rpow_nonneg hr₀ _) (by positivity)
-    _ = (2 * 2 ^ 254 : ℝ) * n := mul_right_comm _ _ _
-    _ < ((1 / 2 : ℝ) * 2 ^ 320) * n := mul_lt_mul_of_pos_right gap hn₀
-    _ ≤ (Real.log 2 * ((n : ℝ) ^ (1 / 200 : ℝ))) * n :=
+    _ = (9 / 8 * 2 ^ 274 : ℝ) * n := mul_right_comm _ _ _
+    _ < ((2 / 3 : ℝ) * 2 ^ 276) * n := mul_lt_mul_of_pos_right gap hn₀
+    _ ≤ (Real.log 2 * ((n : ℝ) ^ (87 / 400 : ℝ))) * n :=
       mul_le_mul_of_nonneg_right
-        (mul_le_mul half_le_log_two hn₁ (by positivity) (Real.log_nonneg (by norm_num))) hn₀.le
+        (mul_le_mul log_two_lb hn₁ (by positivity) (Real.log_nonneg (by norm_num))) hn₀.le
     _ = _ := by
-      rw [show (201 / 200 : ℝ) = 1 + 1 / 200 by norm_num, Real.rpow_add hn₀,
+      rw [show (487 / 400 : ℝ) = 1 + 87 / 400 by norm_num, Real.rpow_add hn₀,
         Real.rpow_one, mul_right_comm, mul_assoc]
 
 end Route

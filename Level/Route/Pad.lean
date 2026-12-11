@@ -34,12 +34,12 @@ private theorem split_padding (n k : ℕ) (hk : k ≤ n) :
       · rw [List.map_cons, List.sum_cons, hsum, pow_succ, mul_two]
 
 private theorem pad_one {u : ℕ} (hu : 100 ≤ u) (a : List ℕ)
-    (ha : a.length ≤ 6 * (u / 5 + 1) + 10) (hi : ∀ i ∈ a, i < 4 * u) :
-    ∃ c : List ℕ, c.length = 6 * (u / 5 + 1) + 12 ∧ (∀ i ∈ c, i < 4 * u) ∧
+    (ha : a.length ≤ u + 2) (hi : ∀ i ∈ a, i < 4 * u) :
+    ∃ c : List ℕ, c.length = u + 4 ∧ (∀ i ∈ c, i < 4 * u) ∧
       (c.map (fun i => (2 : ℤ) ^ i)).sum =
         (a.map (fun i => (2 : ℤ) ^ i)).sum + 2 ^ (4 * u - 1) := by
   obtain ⟨p, hlen, hmem, hsum⟩ :=
-    split_padding (4 * u - 1) (6 * (u / 5 + 1) + 11 - a.length) (by omega)
+    split_padding (4 * u - 1) (u + 3 - a.length) (by omega)
   refine ⟨a ++ p, ?_, ?_, ?_⟩
   · rw [List.length_append, hlen]
     omega
@@ -66,8 +66,8 @@ private theorem lookup_mem (a : List ℕ) (i : ℕ) (hi : i < a.length) :
 
 /-- Encode short signed binary lists as a fixed number of paired digits. -/
 theorem digit_of_lists {u : ℕ} (hu : 100 ≤ u) {x : ℤ}
-    (h : ∃ a b : List ℕ, a.length ≤ 6 * (u / 5 + 1) + 10 ∧
-      b.length ≤ 6 * (u / 5 + 1) + 10 ∧ (∀ i ∈ a, i < 4 * u) ∧ (∀ i ∈ b, i < 4 * u) ∧
+    (h : ∃ a b : List ℕ, a.length ≤ u + 2 ∧
+      b.length ≤ u + 2 ∧ (∀ i ∈ a, i < 4 * u) ∧ (∀ i ∈ b, i < 4 * u) ∧
       ((a.map (fun i => (2 : ℤ) ^ i)).sum - (b.map (fun i => (2 : ℤ) ^ i)).sum) ≡
         x [ZMOD (2 : ℤ) ^ (4 * u)]) : Digit u x := by
   obtain ⟨a, b, ha, hb, hai, hbi, hz⟩ := h

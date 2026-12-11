@@ -1,14 +1,18 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: 'A local positive-density theorem for Collatz convergence'
+  name: 'Collatz density by additive routing'
   description: |
-    For every natural N, at least ⌊N / 2^(2^e)⌋ odd n strictly between N/5 and N
-    reach 1 in at most ⌊10.42818 ln n⌋ ordinary steps and ⌊3.47606 ln n⌋ Syracuse
-    steps, where e = 139 × 10^24. The two times apply to the same integers.
-    This strengthens the earlier e = 2^87 count by keeping the lower endpoint
-    of the source interval, using a smaller seed time allowance, and checking
-    a new schedule with a shorter initial block. The proof uses no GPU data.
+    For every natural N, at least ⌊N / 2^(2^2560)⌋ odd n strictly between
+    N/5 and N reach 1 within both ⌊10.42818 ln n⌋ ordinary steps and
+    ⌊3.47606 ln n⌋ Syracuse steps. This implies the integer exponent K = 12
+    in the notation 1/2^(2^(2^K)). The earlier Lean bound had K = 87.
+    Inverse words of 62 odd steps give translations after their low ternary
+    digits and total valuation are fixed. A signed binary expansion proves
+    a difference-set covering. The Plünnecke–Ruzsa inequality then bounds the
+    growth of the reachable and missing classes in opposite directions.
+    This supplies the seed for the existing fixed binary time density argument.
+    There are no hypotheses and no GPU inputs.
   authors:
   - Rahil Banthia
   license: Apache-2.0
@@ -19,8 +23,8 @@ classification:
   - math.NT
   msc2020:
   - 11B83
-  - 11L07
-  - 11L15
+  - 11B30
+  - 11K31
 sources:
 - title: An improved explicit positive-density theorem for the Collatz problem
   authors:
@@ -29,9 +33,16 @@ sources:
   id: https://github.com/anotb/collatz-density/blob/f9064f68835adfdb3adbb6f27ca8043e6b86d848/collatz-density.pdf
   relationship: adapts
   note: |
-    The starting point is the fixed binary time argument and the finite-window
-    theorem of Section 9 for exponent 87. Here the block length, seed depth,
-    interval, exponent and time constants are changed.
+    The census and the original row B schedule are used here. A new additive
+    argument supplies the seed in place of the finite-window argument of Section 9.
+- title: The Plünnecke-Ruzsa inequality
+  authors:
+  - Mathlib contributors
+  type: other
+  id: https://github.com/leanprover-community/mathlib4/blob/065356127b1dc0016f66b7283ce0ce2c4055aa55/Mathlib/Combinatorics/Additive/PluenneckeRuzsa.lean
+  relationship: background
+  license: Apache-2.0
+  note: The bound for a difference of two iterated sumsets is applied in Level/Route/Growth.lean.
 - title: Explicit positive density for Collatz convergence at 1/2^2^2^87
   authors:
   - Rahil Banthia
@@ -40,7 +51,8 @@ sources:
   relationship: adapts
   license: Apache-2.0
   note: Level/Advance/Window.lean adapts the proofs in FixedTime/Clock and FixedTime/Main.
-    Level/Advance/Density.lean uses the kernel budget checker and the uniform windows.
+    The fixed binary time count and its integer budget checker supply the last
+    stage of the proof. Earlier finite-window arguments remain available separately.
 - title: Explicit positive lower density for the Collatz Conjecture
   authors:
   - Kenny Lau
@@ -67,16 +79,15 @@ sources:
   relationship: adapts
   license: MIT
   author_endorsement: not-contacted
-  note: Section 7 gives the multi-step seed construction (exponents in disjoint windows of length
-    2·3^ℓ, Weyl differencing) and states the constant 1/2^2^2^156 with a written proof. The Lean
-    proof here follows that construction; the window sums are bounded by the finite-window theorem
-    above 40ℓ and by its own van der Corput schedule below.
+  note: Section 7 constructs multistep seeds with disjoint exponent windows.
+    The earlier 156 and 87 proofs use this idea. In the present theorem,
+    additive routing replaces the window argument.
 - title: The Method of Trigonometrical Sums in the Theory of Numbers
   authors:
   - I. M. Vinogradov
   type: other
   relationship: other
-  note: Classical method. The mean-value recurrence (Level/KorobovProof/Step.lean, Iter.lean)
+  note: Background for the earlier 87 bound. The mean-value recurrence (Level/KorobovProof/Step.lean, Iter.lean)
     follows Vinogradov's method with the p-adic lifting of Linnik (On Weyl's sums, Mat. Sb.
     12(54), 1943) and Karatsuba (Math. USSR-Izv. 7, 1973), rederived with explicit constants. The
     only outside number-theoretic input is Bertrand's postulate, from Mathlib.
@@ -93,7 +104,7 @@ sources:
 related_formalizations:
 - id: https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce
   relationship: builds-on
-  note: All earlier proof modules are retained. The new count is in Level/Advance.
+  note: All earlier proof modules are retained. The new count is in Level/Route/Main.lean.
 - id: https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42
   relationship: builds-on
   note: Palomar entry PALOMAR-2026-10-15-000013 registers the earlier upstream commit 3a38bfb; the
@@ -128,10 +139,12 @@ automation:
     models:
     - gpt-6.3-astra
     framework: Codex through T3 Code
-    tool_setup: Adapted the Lean census and time estimates, optimized the schedule
-      and seed parameters, generated witnesses, ran the Lean builds and checked axioms.
-      Another instance independently reviewed the local theorem and source dependencies.
-      An auxiliary module compares rational upper bounds from the hybrid transcript.
+    tool_setup: |
+      Developed the additive construction, signed binary encoding, two-sided
+      iteration and numerical estimates. Wrote and checked the Lean proofs of
+      those steps and the localized count. Separate agents reviewed the source,
+      constants and distinction between hypotheses and conclusions. The repository
+      also retains a separate module on arithmetic from the hybrid transcript.
   - method: agent
     models:
     - claude-opus-5-5
@@ -153,7 +166,7 @@ automation:
     framework: Codex through T3 Code
     tool_setup: GPT reconstructed the explicit finite-window argument (the Vinogradov mean-value
       recurrence with Linnik–Karatsuba lifting, Korobov's double-sum argument and the numerical
-      window at Row B 87) that Section 9 of the paper writes up and the Lean proof follows. Earlier,
+      window at Row B 87) that Section 9 of the paper writes up and the earlier Lean proof follows. Earlier,
       GPT proposed running Lau's density chain at fixed binary time.
   - method: agent
     models:
@@ -168,16 +181,17 @@ automation:
 fidelity:
   divergences: |
     The theorem narrows the counted interval from [0,N) to (N/5,N), replaces
-    2^87 by 139 × 10^24 in the double exponential, and reduces the constants
+    2^87 by 2560 in the double exponential, and reduces the constants
     10.46 and 3.4881 to 10.42818 and 3.47606 respectively. The counting
-    denominator remains N. No assumptions are added. This is an adaptation
-    of the earlier result, not the separate odd-count argument.
+    denominator remains N. No assumptions are added. The new part is the
+    additive construction of a seed in any prescribed ternary class. The
+    starting point for this construction is 1. No assertion of mixing is needed.
 review:
   status: agent-reviewed
   reviewers:
   - OpenAI GPT-6.3 Astra (via Codex)
-  notes: A separate agent compared Challenge and Solution, the imported definitions,
-    the interval, exponents, time conventions and separation from the GPU argument.
+  notes: A separate agent checked the deterministic binary encoding, block
+    counts, exponent comparisons, final interval, clocks and imported definitions.
     No human review is claimed.
 alignment:
   namespace: CollatzLocal
@@ -186,7 +200,6 @@ alignment:
     lean: CollatzLocal.localized_positive_density
     module: Solution
     status: proved
-    note: Proved by CollatzPosDens.Level.FixedTime.localized_density.
-acknowledgements: Kenny Lau and Axiom Math for the theorem and its formalization; Cinna Davis for
-  the seed construction; the classical exponential-sum methods of Vinogradov, Linnik, Karatsuba and
-  Korobov; Mathlib, Lean and Comparator developers.
+    note: Proved by Route.additive_density.
+acknowledgements: Kenny Lau and Axiom Math for the original theorem and formalization,
+  Cinna Davis for work on multistep seeds, and the developers of Mathlib, Lean and Comparator.

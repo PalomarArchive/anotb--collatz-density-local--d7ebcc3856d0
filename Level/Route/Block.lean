@@ -78,7 +78,7 @@ private theorem blockAux (s : ℕ) (u : ℕ → ℕ) {a : ℕ} {v : ℤ}
 
 /-- A valid block with integral quotient gives a positive odd source at depth 62. -/
 theorem block {n a : ℕ} (ha : Odd a) {b : ℕ → ℕ} (hb : Valid n b) {v : ℤ}
-    (he : (2 : ℤ) ^ (4*n) * a - H b = 3^62 * v) :
+    (he : (2 : ℤ) ^ (4 * n) * a - H b = 3 ^ 62 * v) :
     ∃ t : ℕ, (t : ℤ) = v ∧ Odd t ∧ collatzAccel^[62] t = a ∧
       2^(4*n)*a ≤ 4^62*t ∧ t ≤ 2^(4*n)*a := by
   let u : ℕ → ℕ

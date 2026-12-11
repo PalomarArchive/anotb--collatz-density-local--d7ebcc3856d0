@@ -12,10 +12,10 @@ open scoped Pointwise
 
 namespace Route
 
-def w (n : ℕ) : ℕ := (n + 149) / 150
+def w (n : ℕ) : ℕ := (n + 150) / 151
 def width (n : ℕ) : ℕ := 4 * w n
 def bits (n : ℕ) : ℕ := 60 * width n
-def rows (n : ℕ) : ℕ := 6 * (w n / 5 + 1) + 12
+def rows (n : ℕ) : ℕ := w n + 4
 def extra : ℕ := 2 * 3 ^ 62 + 1000000
 def cost (n : ℕ) : ℕ := rows n + extra
 def period : ℕ := 2 * 3 ^ 62
@@ -24,13 +24,13 @@ def P (n : ℕ) : ℕ := 3 ^ (n - 1)
 instance (n : ℕ) : NeZero (P n) := ⟨by unfold P; positivity⟩
 
 def Valid (n : ℕ) (b : ℕ → ℕ) : Prop :=
-  b 0 < 4 * n ∧ 0 < b 60 ∧ ∀ j < 60, b (j+1) < b j
+  b 0 < 4 * n ∧ 0 < b 60 ∧ ∀ j < 60, b (j + 1) < b j
 
 def tail (b : ℕ → ℕ) : ℤ :=
-  (∑ j ∈ range 60, (3 : ℤ) ^ (j+1) * 2 ^ b (j+1)) + 3 ^ 61
+  (∑ j ∈ range 60, (3 : ℤ) ^ (j + 1) * 2 ^ b (j + 1)) + 3 ^ 61
 
 def H (b : ℕ → ℕ) : ℤ := 2 ^ b 0 + tail b
-def base (n : ℕ) (z y : ℤ) : ℤ := 2 ^ (4*n) * z - 3 ^ 62 * y
+def base (n : ℕ) (z y : ℤ) : ℤ := 2 ^ (4 * n) * z - 3 ^ 62 * y
 
 noncomputable def shifts (n : ℕ) (z y : ℤ) : Finset (ZMod (P n)) := by
   classical
@@ -46,8 +46,8 @@ theorem mem_shifts {n : ℕ} {z y : ℤ} {t : ZMod (P n)} :
 def Size (n : ℕ) : Prop := 2 ^ 120 ≤ n ∧ n ≤ 2 ^ 70000
 
 def Digit (u : ℕ) (x : ℤ) : Prop :=
-  ∃ (a b : ℕ → ℕ), (∀ i < 6 * (u / 5 + 1) + 12, a i < 4*u ∧ b i < 4*u) ∧
-    (∑ i ∈ range (6 * (u / 5 + 1) + 12), ((2 : ℤ) ^ a i - 2 ^ b i)) ≡ x [ZMOD (2 : ℤ) ^ (4*u)]
+  ∃ (a b : ℕ → ℕ), (∀ i < u + 4, a i < 4 * u ∧ b i < 4 * u) ∧
+    (∑ i ∈ range (u + 4), ((2 : ℤ) ^ a i - 2 ^ b i)) ≡ x [ZMOD (2 : ℤ) ^ (4 * u)]
 
 def Covers (n : ℕ) : Prop :=
   ∀ (z y : ℤ), ¬ (3 : ℤ) ∣ z →

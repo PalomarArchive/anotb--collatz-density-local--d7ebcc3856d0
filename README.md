@@ -1,19 +1,23 @@
-# A local positive-density theorem for Collatz convergence
+# Collatz density by additive routing
 
 For every natural number $N$, at least
 
-$$\left\lfloor\frac{N}{2^{2^e}}\right\rfloor,\qquad e=139\cdot10^{24},$$
+$$\left\lfloor\frac{N}{2^{2^{2560}}}\right\rfloor$$
 
-odd integers $N/5<n<N$ reach 1 within both $\lfloor10.42818\ln n\rfloor$ ordinary Collatz steps and $\lfloor3.47606\ln n\rfloor$ accelerated steps. The two bounds hold for the same starting integers. The denominator in the density is $N$.
+odd integers $N/5<n<N$ reach 1 within both $\lfloor10.42818\ln n\rfloor$ ordinary Collatz steps and $\lfloor3.47606\ln n\rfloor$ Syracuse steps. Both time bounds apply to the same starts. The count is relative to $N$.
 
-This strengthens the [earlier Lean result](https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce). That theorem counted starts below $N$, with $e=2^{87}$ and time constants 10.46 and 3.4881. Since $2^{86}<139\cdot10^{24}<2^{87}$, the improvement is within the same integer tower level. The [project hub](https://github.com/anotb/collatz-density) collects the papers and the other bounds.
+In the notation $1/2^{2^{2^K}}$, the exact exponent is $K=\log_2 2560\approx11.322$. In particular the bound holds at **$K=12$**. The [earlier Lean theorem](https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce) gave $K=87$ for starts below $N$. The [paper](https://github.com/anotb/collatz-density) describes that proof and a separate GPU-assisted estimate at 72. The proof here uses no GPU data.
 
 ## Proof
 
-[Challenge.lean](Challenge.lean) states the theorem using Kenny Lau and Axiom Math's definitions. [Solution.lean](Solution.lean) proves it without hypotheses. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
+[Challenge.lean](Challenge.lean) states the result using the definitions from Kenny Lau and Axiom Math. [Solution.lean](Solution.lean) proves it without hypotheses. The only axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-- [Window.lean](Level/Advance/Window.lean) keeps the lower endpoint in the count of inverse sources. Bounding the seed overhead $3r+2$ by at most $10^{-8}$ of the available binary length gives the shorter time bounds.
-- [Density.lean](Level/Advance/Density.lean) sets the first block length to $19\cdot2^{118}$ and supplies fifty terms before the tail estimate. The Lean kernel checks the integer witnesses with [the budget verifier](Level/FixedTime/Cert.lean). The new conductor, seed depth and window length fit the [finite-window theorem](Level/KorobovProof/Target.lean).
+The counting argument needs an odd integer in a prescribed class modulo $3^q$ that reaches 1. The main change is how to find one at a controlled height.
+
+1. Group inverse steps into blocks of 62 with fixed total valuation. After fixing the low ternary digits, all the resulting maps have the same multiplier. The possible translations form a finite set. [Block](Level/Route/Block.lean) and [Step](Level/Route/Step.lean) turn these modular maps into ordinary integer trajectories.
+2. The differences of two sums of translations cover the whole residue group. [Balanced](Level/Route/Balanced.lean) chooses a cyclic interval of binary digits to keep the positive and negative lists short. [Encode](Level/Route/Encode.lean) puts the lists into 60 disjoint ranges of exponents. [Cover](Level/Route/Cover.lean) supplies the leading power and corrects the carry.
+3. [Growth](Level/Route/Growth.lean) applies the Plünnecke–Ruzsa inequality from Mathlib. [Iteration](Level/Route/Iteration.lean) counts the classes that can reach the prescribed residue and those that cannot. A missing route from 1 would make each set occupy more than half of the same finite space.
+4. [Finish](Level/Route/Finish.lean) uses one last inverse step to include classes divisible by three. The resulting seed goes into the [fixed binary time count](Level/FixedTime/Main.lean), with the interval and both time estimates retained in [Window](Level/Advance/Window.lean).
 
 ## Separate certificate check
 

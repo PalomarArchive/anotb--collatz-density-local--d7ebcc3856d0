@@ -2,7 +2,7 @@ module
 
 public import Level.Route.Packed
 public import Level.Route.Pad
-public import Level.Route.Bits
+public import Level.Route.Balanced
 public import Level.Route.Magnitude
 public import Level.Route.Lead
 public import Level.Route.Encode
@@ -33,7 +33,7 @@ theorem covers {n : ℕ} (hs : Size n) : Covers n := by
     unfold w
     omega
   obtain ⟨a,b,hab,h⟩ := encode hs
-    (fun v => digit_of_lists hu (signed_bits _ hu v)) (Q * x)
+    (fun v => digit_of_lists hu (signed_bits_balanced _ hu v)) (Q * x)
   have hrows : ∀ i, i < rows n → ∃ v : ℤ,
       (v : ZMod (P n)) ∈ shifts n z y - shifts n z y ∧
       |Q * v| ≤ (2 : ℤ) ^ (bits n + period + 128) ∧

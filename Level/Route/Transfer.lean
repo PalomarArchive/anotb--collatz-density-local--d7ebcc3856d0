@@ -20,7 +20,7 @@ open Finset
 open scoped Pointwise
 
 noncomputable def loss (n k : ℕ) : ℝ := Real.log ((P n : ℝ) / (k : ℝ))
-noncomputable def scale (n : ℕ) : ℝ := (n : ℝ) ^ (201 / 200 : ℝ)
+noncomputable def scale (n : ℕ) : ℝ := (n : ℝ) ^ (487 / 400 : ℝ)
 
 private lemma scale_nonnegative (n : ℕ) : 0 ≤ scale n :=
   Real.rpow_nonneg (Nat.cast_nonneg n) _

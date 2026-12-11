@@ -29,7 +29,8 @@ private theorem correctionValid {n t e u v : ℕ}
     by_cases hl : j < 58
     · have h₁ : j + 1 ≤ 58 := hl
       have h₂ : j ≤ 58 := hl.le
-      simp only [correctionSlots, if_neg (Nat.succ_ne_zero j), if_neg hz, if_pos h₁, if_pos h₂]
+      simp only [correctionSlots, ite_eq_right (Nat.succ_ne_zero j), ite_eq_right hz,
+        ite_eq_left h₁, ite_eq_left h₂]
       omega
     have hlast : j = 58 ∨ j = 59 := by omega
     rcases hlast with rfl | rfl

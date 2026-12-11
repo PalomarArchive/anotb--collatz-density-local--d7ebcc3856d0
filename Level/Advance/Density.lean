@@ -1,6 +1,7 @@
 module
 
 public import Level.Advance.Window
+public import Level.KorobovProof.Target
 
 /-!
 # The localized density theorem

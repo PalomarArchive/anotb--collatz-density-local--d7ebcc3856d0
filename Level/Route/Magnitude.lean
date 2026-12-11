@@ -51,14 +51,14 @@ theorem block_mag {n : ℕ} {e f : ℕ} (he : e ≤ bits n + period) (hf : f ≤
     (entry_bound hf fun j hj => (hb j hj).trans (Nat.le_add_right _ _))
 
 private theorem modulus_bound (n : ℕ) : (P n : ℤ) ≤ (2 : ℤ) ^ (bits n) := by
-  have hn : n - 1 ≤ 5 * (30 * w n) := by unfold w; omega
-  have he : 8 * (30 * w n) = bits n := by unfold bits width; omega
+  have hn : n - 1 ≤ 151 * w n := by unfold w; omega
+  have he : 240 * w n = bits n := by unfold bits width; omega
   unfold P
   rw [Nat.cast_pow, Nat.cast_ofNat]
   calc
-    (3 : ℤ) ^ (n - 1) ≤ 3 ^ (5 * (30 * w n)) := pow_le_pow_right₀ (by norm_num) hn
-    _ = ((3 : ℤ) ^ 5) ^ (30 * w n) := pow_mul _ _ _
-    _ ≤ ((2 : ℤ) ^ 8) ^ (30 * w n) := pow_le_pow_left₀ (by norm_num) (by norm_num) _
+    (3 : ℤ) ^ (n - 1) ≤ 3 ^ (151 * w n) := pow_le_pow_right₀ (by norm_num) hn
+    _ = ((3 : ℤ) ^ 151) ^ w n := pow_mul _ _ _
+    _ ≤ ((2 : ℤ) ^ 240) ^ w n := pow_le_pow_left₀ (by norm_num) (by norm_num) _
     _ = _ := by rw [← pow_mul, he]
 
 private theorem rows_small {n : ℕ} (hn : 40 ≤ n) : rows n + 2 ≤ n := by

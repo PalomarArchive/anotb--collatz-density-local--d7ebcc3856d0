@@ -1,6 +1,6 @@
 module
 
-public import Level.KorobovProof.Target
+public import Level.FixedTime.Main
 
 /-!
 # A localized count with shorter time bounds

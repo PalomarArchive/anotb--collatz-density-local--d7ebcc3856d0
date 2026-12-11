@@ -94,10 +94,10 @@ private theorem route_seed_aux {q i H R : ℕ} (hi : 1 ≤ i) (h : AllRoutes (q 
       (hu.trans (Nat.pow_le_pow_right (by decide) hs.2))
 
 /-- Transfer from the unit routing problem to the additive seed interface. -/
-theorem seed_of_routes {q i : ℕ} (hq : q + 1 ≤ 2 ^ 65538)
-    (hi : 1 ≤ i) (hi' : i ≤ 2 ^ 65538) (h : AllRoutes (q + 1) i) :
-    FormAq q (2 ^ 131098) (2 ^ 65545) :=
-  route_seed_aux (H := 2 ^ 131098) (R := 2 ^ 65545) hi h (route_bounds hi hi' hq)
+theorem seed_of_routes {q i : ℕ} (hq : q + 1 ≤ 2 ^ 1268)
+    (hi : 1 ≤ i) (hi' : i ≤ 2 ^ 1268) (h : AllRoutes (q + 1) i) :
+    FormAq q (2 ^ 2558) (2 ^ 1275) :=
+  route_seed_aux (H := 2 ^ 2558) (R := 2 ^ 1275) hi h (route_bounds hi hi' hq)
 
 private theorem clock_aux {x : ℕ} (hx : 1 ≤ x) :
     (3 * x + 2 : ℝ) ≤ ((x * 2 ^ 45 : ℕ) : ℝ) / 100000000 := by
@@ -125,21 +125,21 @@ private theorem rowB_bound {a : ℕ} (ha : 122 ≤ a) : rowB.q + 1 ≤ 2 ^ a :=
     (Nat.pow_le_pow_right (by decide) ha)
 
 /-- A single routing depth suffices for both localized clocks, for every cutoff. -/
-theorem finish {i : ℕ} (hi : 1 ≤ i) (hi' : i ≤ 2 ^ 65538)
+theorem finish {i : ℕ} (hi : 1 ≤ i) (hi' : i ≤ 2 ^ 1268)
     (h : AllRoutes (rowB.q + 1) i) (N : ℕ) :
-    ⌊(1 / 2 ^ 2 ^ 131100 : ℚ) * N⌋₊ ≤
+    ⌊(1 / 2 ^ 2 ^ 2560 : ℚ) * N⌋₊ ≤
     #{n ∈ range N | N < 5 * n ∧ Odd n ∧
       ReachWithin collatz 1 n ⌊(10.42818 : ℝ) * Real.log n⌋₊ ∧
       ReachWithin collatzAccel 1 n ⌊(3.47606 : ℝ) * Real.log n⌋₊} := by
-  have hq := rowB_bound (a := 65538) (by decide)
-  have hc : rowB.aR 1 ≤ ((2 ^ 65590 : ℕ) : ℝ) + 1 := by
+  have hq := rowB_bound (a := 1268) (by decide)
+  have hc : rowB.aR 1 ≤ ((2 ^ 1320 : ℕ) : ℝ) + 1 := by
     have h0 : rowB.aR 1 ≤ ((2 ^ 352 : ℕ) : ℝ) + 1 := by
       exact_mod_cast mkRow_aR_one_le rowB_range
     exact h0.trans (add_le_add (Nat.cast_le.mpr
       (Nat.pow_le_pow_right (by decide) (by decide))) le_rfl)
-  have hc' := clock_bound 65545
-  have he := height_bound (a := 131098) (b := 65590) (by decide) (by decide)
-  exact Sched.band_density_of_formAq (e := 131100) (c := 2 ^ 65590) rowB_good
+  have hc' := clock_bound 1275
+  have he := height_bound (a := 2558) (b := 1320) (by decide) (by decide)
+  exact Sched.band_density_of_formAq (e := 2560) (c := 2 ^ 1320) rowB_good
     (seed_of_routes hq hi hi' h) hc hc' he.1 he.2 N
 
 end Route
