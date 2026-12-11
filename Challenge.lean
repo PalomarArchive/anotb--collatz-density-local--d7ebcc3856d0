@@ -7,9 +7,9 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# A local positive-density theorem for Collatz convergence by additive routing
+# A local positive-density theorem for Collatz convergence by weighted binary routing
 
-The denominator is 2^(2^2560). The interval is open at both ends.
+The denominator is 2^(2^253). The interval is open at both ends.
 The density is relative to N. Both time bounds use the natural logarithm
 of the starting integer. The maps and reachability predicate are the
 upstream definitions.
@@ -37,7 +37,7 @@ namespace CollatzLocal
 
 /-- Odd starts strictly between N/5 and N reaching 1 within both time bounds. -/
 theorem localized_positive_density (N : ℕ) :
-    ⌊(1 / 2 ^ 2 ^ 2560 : ℚ) * N⌋₊ ≤
+    ⌊(1 / 2 ^ 2 ^ 253 : ℚ) * N⌋₊ ≤
     #{n ∈ range N | N < 5 * n ∧ Odd n ∧
       ReachWithin collatz 1 n ⌊(10.42818 : ℝ) * Real.log n⌋₊ ∧
       ReachWithin collatzAccel 1 n ⌊(3.47606 : ℝ) * Real.log n⌋₊} :=
