@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url"
 const args = process.argv.slice(2)
 const write = args.includes("--write")
 const inputs = args.filter(x => x !== "--write")
-if (inputs.length !== 1) throw new Error("Expected at most one transcript")
+if (inputs.length !== 1) throw new Error("Expected exactly one transcript")
 const src = inputs[0]
 const dst = fileURLToPath(new URL("../Level/Advance/Gpu.lean", import.meta.url))
 const transcript = readFileSync(src, "utf8").replaceAll("\r\n", "\n")

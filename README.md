@@ -12,7 +12,7 @@ This strengthens the [earlier Lean result](https://github.com/anotb/collatz-dens
 
 [Challenge.lean](Challenge.lean) states the theorem using Kenny Lau and Axiom Math's definitions. [Solution.lean](Solution.lean) proves it without hypotheses. The theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
 
-- [Window.lean](Level/Advance/Window.lean) keeps the lower endpoint in the count of inverse sources. Charging the final seed at most $10^{-8}$ of the available binary length gives the shorter time bounds.
+- [Window.lean](Level/Advance/Window.lean) keeps the lower endpoint in the count of inverse sources. Bounding the seed overhead $3r+2$ by at most $10^{-8}$ of the available binary length gives the shorter time bounds.
 - [Density.lean](Level/Advance/Density.lean) sets the first block length to $19\cdot2^{118}$ and supplies fifty terms before the tail estimate. The Lean kernel checks the integer witnesses with [the budget verifier](Level/FixedTime/Cert.lean). The new conductor, seed depth and window length fit the [finite-window theorem](Level/KorobovProof/Target.lean).
 
 ## Separate certificate check

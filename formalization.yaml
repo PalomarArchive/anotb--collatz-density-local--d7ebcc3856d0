@@ -102,13 +102,13 @@ related_formalizations:
     multi-step seeds, and Level/Param.lean makes the seed height a parameter.
 - id: https://github.com/anotb/collatz-density-116/tree/501d4ec4adde02e97df3195695ce84460321a9c8
   relationship: builds-on
-  note: The same statements at 1/2^2^2^116, and at 1/2^2^2^90 under the hypothesis
+  note: The earlier global statements with the original clocks at 1/2^2^2^116, and at 1/2^2^2^90 under the hypothesis
     KorobovThm4Base2. Its fixed-binary-time chain (Level/FixedTime) and row B seed interface are
     included here unchanged; Level/KorobovProof replaces the hypothesis by a proof of the finite
     window bound and lowers the height to 87.
 - id: https://github.com/anotb/collatz-density-156
   relationship: builds-on
-  note: The same statements at 1/2^2^2^156. Its Level library (the multi-step seed, the covering
+  note: The earlier global statements with the original clocks at 1/2^2^2^156. Its Level library (the multi-step seed, the covering
     argument, the van der Corput levels and the parametric chain) is included here.
 status:
   scope: |
