@@ -3,14 +3,13 @@ version: v0.4
 project:
   name: 'An explicit lower bound for Collatz convergence'
   description: |
-    For every natural N, at least ⌊N / 2^(2^64)⌋ odd integers n in the
-    open interval (N/5,N) reach 1 within both ⌊10.42818 ln n⌋ ordinary
-    Collatz steps and ⌊3.47606 ln n⌋ Syracuse steps. In the notation
-    1/2^(2^(2^K)), this gives K = 6.
-    Cancellation at one binary digit bounds the primitive Fourier
-    coefficients of the Syracuse offset. A comparison of the resulting
-    densities reduces the required precision to 504135000 ternary digits.
-    Blocks of nine inverse steps reach a set of suitable residue classes.
+    For every natural N, at least ⌊N / 2^(2^32)⌋ odd integers n in
+    (N/3,N) reach 1 within both ⌊10.42818 ln n⌋ ordinary Collatz steps
+    and ⌊3.47606 ln n⌋ Syracuse steps. This gives K = 5 in the notation
+    1/2^(2^(2^K)). A Fourier estimate uniform in a weight on the total
+    number of halvings reduces the required precision to 99652 ternary
+    digits. An entropy argument constructs a predecessor of 1 at that
+    precision.
   authors:
   - Rahil Banthia
   license: Apache-2.0
@@ -28,12 +27,20 @@ sources:
   authors:
   - Rahil Banthia
   type: paper
+  id: https://github.com/anotb/collatz-density/blob/a0496a7108e65be857dc2e69d7c692f1d4758ba1/additive-routing/collatz-routing.pdf
+  relationship: adapts
+  note: |
+    The K = 6 proof used cancellation at a single binary digit.
+    The present estimate allows arbitrary bounded weights on the total.
+    The inverse construction uses four odd steps per block.
+- title: Binary cancellation in the Collatz inverse tree
+  authors:
+  - Rahil Banthia
+  type: paper
   id: https://github.com/anotb/collatz-density/blob/a2f8e93b15e51e8b5e7aaec52fe0a40630c850cb/additive-routing/collatz-routing.pdf
   relationship: adapts
   note: |
-    The proof at exponent 128 introduced binary cuts. Here a signed
-    binomial sum controls the Fourier estimate, and the same bound
-    gives the initial comparison and the terminal estimate.
+    The K = 7 proof introduced the binary cuts in the Fourier argument.
 - title: Additive routing in the Collatz inverse tree
   authors:
   - Rahil Banthia
@@ -41,8 +48,8 @@ sources:
   id: https://github.com/anotb/collatz-density/blob/3276c69d850f04a51cc45c2358177ca4b6120a3b/additive-routing/collatz-routing.pdf
   relationship: adapts
   note: |
-    The proof with 62-letter blocks gave K = 8. We use its weighted
-    binary argument with a different moment and shorter blocks.
+    The proof with 62-letter blocks gave K = 8. Its weighted
+    binary argument also enters the first stage of the inverse construction.
 - title: Almost all orbits of the Collatz map attain almost bounded values
   authors:
   - Terence Tao
@@ -82,7 +89,7 @@ sources:
   relationship: adapts
   license: Apache-2.0
   note: Level/Advance/Window.lean adapts the proofs in FixedTime/Clock and FixedTime/Main.
-    The new schedule is in Level/Six. The earlier finite-window proofs
+    The current schedule is in Level/Five. The earlier finite-window proofs
     are preserved in Level/KorobovProof.
 - title: Explicit positive lower density for the Collatz Conjecture
   authors:
@@ -133,6 +140,9 @@ sources:
     reproved here with explicit constants (Level/KorobovProof/Holder.lean, Shift.lean). Korobov's
     Theorem 4 is neither assumed nor used.
 related_formalizations:
+- id: https://github.com/anotb/collatz-density-local/tree/f0f8127b470cc04accb512cb0afad719eb4f3ae0
+  relationship: builds-on
+  note: Level/Six/Main.lean gives the earlier bound on (N/5,N) with denominator 2^(2^64).
 - id: https://github.com/anotb/collatz-density-local/tree/c0aeca6505e1321f2a0dcb755c075cf90b7c8e88
   relationship: builds-on
   note: Level/Local/Main.lean retains the earlier theorem with denominator 2^(2^128).
@@ -163,10 +173,10 @@ related_formalizations:
     argument, the van der Corput levels and the parametric chain) is included here.
 status:
   scope: |
-    One unconditional theorem on odd starts in (N/5,N), with two simultaneous
-    time bounds. The only placeholder in Challenge.lean is the comparator
-    target. The older auxiliary arithmetic check in Level/Advance/Gpu.lean
-    is separate from the proof.
+    An unconditional lower bound on the number of odd starting values
+    in (N/3,N) that reach 1 within both time limits. Challenge.lean
+    provides the statement template for Comparator. Solution.lean
+    imports the proof from Level.Five.Main.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -180,10 +190,10 @@ automation:
     - gpt-6.3-astra
     framework: Codex through T3 Code
     tool_setup: |
-      Developed the last-bit estimate, the comparison of reference densities
-      and the nine-step inverse construction. Wrote the Lean proofs and the
-      manuscript with further instances checking the arguments, constants
-      and correspondence of the theorem to the formal statement.
+      Developed the Fourier estimate with a weight on the total number of
+      halvings, the entropy argument for the inverse construction and the
+      count. Wrote the Lean proofs, numerical checks and manuscript.
+      Additional instances checked the arguments and constants.
   - method: agent
     models:
     - claude-opus-5-5
@@ -219,24 +229,24 @@ automation:
     formalization are credited in the sources and NOTICE.
 fidelity:
   divergences: |
-    The exponent in the double exponential changes from 128 to 64.
-    The theorem keeps the earlier interval, normalization and clocks.
-    It asserts a lower bound on the count for target 1.
+    The exponent in the double exponential decreases from 64 to 32.
+    The interval narrows from (N/5,N) to (N/3,N). Both step bounds
+    and the normalization by N are unchanged.
 review:
   status: agent-reviewed
   reviewers:
   - OpenAI GPT-6.3 Astra (via Codex)
   - Anthropic Claude Opus 5.5 (via Claude Code)
   notes: |
-    AI agents checked the Fourier argument, the arithmetic and successive
-    versions of the proof. This is separate from human peer review.
+    Agents reviewed the mathematical argument, the numerical estimates,
+    the Lean statement and its dependencies.
 alignment:
   namespace: CollatzLocal
   statements:
-  - source: Localized positive density for target 1 with exponent 64
+  - source: Localized positive density for target 1 with exponent 32
     lean: CollatzLocal.localized_positive_density
     module: Solution
     status: proved
-    note: Proved by CollatzLocal.density6 in Level/Six/Main.lean.
+    note: Proved by CollatzLocal.density5 in Level/Five/Main.lean.
 acknowledgements: Kenny Lau and Axiom Math for the original theorem and formalization,
   Cinna Davis for work on multistep seeds, and the developers of Mathlib, Lean and Comparator.

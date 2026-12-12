@@ -19,6 +19,10 @@ for word from the upstream Challenge/Basic.lean and adapts its t = 1 statements.
 The interval, time bounds and density are strengthened.
 
 Added by Rahil Banthia, with AI assistance as disclosed in formalization.yaml:
+- Level/Five/: a Fourier estimate with a weight on the total number of
+  halvings, an entropy argument for reaching prescribed sets of residues,
+  and a count in (N/3,N) with denominator 2^(2^32). The definitions of
+  the Syracuse offset and its distribution use Axiom Math's sources above.
 - Level/Six/: cancellation at a binary digit, comparison of densities on
   residue groups, nine-step routing and the count with denominator 2^(2^64).
   The proofs adapting the mixing inequalities retain the source credits to

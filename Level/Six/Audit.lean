@@ -1,9 +1,9 @@
 module
 
-import Solution
+import Level.Six.Main
 
 /-!
-# Independent statement check
+# Independent statement check for the earlier exponent 64
 
 Build this file separately to print the definitions and axiom lists. The final
 example expands reachability into iterates of the two explicit maps.
@@ -11,7 +11,7 @@ example expands reachability into iterates of the two explicit maps.
 
 open Finset
 
-#check CollatzLocal.localized_positive_density
+#check CollatzLocal.density6
 
 #print collatz
 #print collatzAccel
@@ -52,7 +52,6 @@ open Finset
 #print axioms CollatzLocal.mean_change
 #print axioms CollatzLocal.late_smooth
 #print axioms CollatzLocal.density6
-#print axioms CollatzLocal.localized_positive_density
 
 example (N : ℕ) :
     ⌊(1 / ((2 : ℚ) ^ ((2 : ℕ) ^ (64 : ℕ)))) * N⌋₊ ≤
@@ -61,4 +60,4 @@ example (N : ℕ) :
         (fun x : ℕ => if x % 2 = 0 then x / 2 else 3 * x + 1)^[t] n = 1) ∧
       ∃ j ≤ ⌊(3.47606 : ℝ) * Real.log n⌋₊,
         (fun x : ℕ => (3 * x + 1) / 2 ^ padicValNat 2 (3 * x + 1))^[j] n = 1} :=
-  CollatzLocal.localized_positive_density N
+  CollatzLocal.density6 N
