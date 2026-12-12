@@ -3,13 +3,14 @@ version: v0.4
 project:
   name: 'An explicit lower bound for Collatz convergence'
   description: |
-    For every natural N, at least ⌊N / 2^(2^128)⌋ odd integers n in the
+    For every natural N, at least ⌊N / 2^(2^64)⌋ odd integers n in the
     open interval (N/5,N) reach 1 within both ⌊10.42818 ln n⌋ ordinary
     Collatz steps and ⌊3.47606 ln n⌋ Syracuse steps. In the notation
-    1/2^(2^(2^K)), this gives K = 7.
-    A Fourier estimate for the Syracuse offset allows the counting
-    argument to start at a smaller ternary precision. Blocks of twenty
-    inverse steps supply a seed in any prescribed class at this precision.
+    1/2^(2^(2^K)), this gives K = 6.
+    Cancellation at one binary digit bounds the primitive Fourier
+    coefficients of the Syracuse offset. A comparison of the resulting
+    densities reduces the required precision to 504135000 ternary digits.
+    Blocks of nine inverse steps reach a set of suitable residue classes.
   authors:
   - Rahil Banthia
   license: Apache-2.0
@@ -23,6 +24,16 @@ classification:
   - 11B30
   - 11K31
 sources:
+- title: Binary cancellation in the Collatz inverse tree
+  authors:
+  - Rahil Banthia
+  type: paper
+  id: https://github.com/anotb/collatz-density/blob/a2f8e93b15e51e8b5e7aaec52fe0a40630c850cb/additive-routing/collatz-routing.pdf
+  relationship: adapts
+  note: |
+    The proof at exponent 128 introduced binary cuts. Here a signed
+    binomial sum controls the Fourier estimate, and the same bound
+    gives the initial comparison and the terminal estimate.
 - title: Additive routing in the Collatz inverse tree
   authors:
   - Rahil Banthia
@@ -30,8 +41,8 @@ sources:
   id: https://github.com/anotb/collatz-density/blob/3276c69d850f04a51cc45c2358177ca4b6120a3b/additive-routing/collatz-routing.pdf
   relationship: adapts
   note: |
-    The previous version used 62-letter blocks and obtained K = 8. Here
-    the same weighted binary argument is adapted to 20-letter blocks.
+    The proof with 62-letter blocks gave K = 8. We use its weighted
+    binary argument with a different moment and shorter blocks.
 - title: Almost all orbits of the Collatz map attain almost bounded values
   authors:
   - Terence Tao
@@ -71,7 +82,7 @@ sources:
   relationship: adapts
   license: Apache-2.0
   note: Level/Advance/Window.lean adapts the proofs in FixedTime/Clock and FixedTime/Main.
-    The new schedule is in Level/Local. The earlier finite-window proofs
+    The new schedule is in Level/Six. The earlier finite-window proofs
     are preserved in Level/KorobovProof.
 - title: Explicit positive lower density for the Collatz Conjecture
   authors:
@@ -122,6 +133,9 @@ sources:
     reproved here with explicit constants (Level/KorobovProof/Holder.lean, Shift.lean). Korobov's
     Theorem 4 is neither assumed nor used.
 related_formalizations:
+- id: https://github.com/anotb/collatz-density-local/tree/c0aeca6505e1321f2a0dcb755c075cf90b7c8e88
+  relationship: builds-on
+  note: Level/Local/Main.lean retains the earlier theorem with denominator 2^(2^128).
 - id: https://github.com/anotb/collatz-density-local/tree/5923aba8dfe748ceb39659bfe8f174524b462c99
   relationship: builds-on
   note: The previous proof with denominator 2^(2^253) is retained in Level/Route/MMain.lean.
@@ -166,10 +180,10 @@ automation:
     - gpt-6.3-astra
     framework: Codex through T3 Code
     tool_setup: |
-      Developed the binary character estimate, the lower mixing threshold,
-      the schedule and the shortened inverse construction. Wrote the Lean
-      proofs, checked the output and prepared the repository and manuscript.
-      Other instances tested the arguments and recomputed the constants.
+      Developed the last-bit estimate, the comparison of reference densities
+      and the nine-step inverse construction. Wrote the Lean proofs and the
+      manuscript with further instances checking the arguments, constants
+      and correspondence of the theorem to the formal statement.
   - method: agent
     models:
     - claude-opus-5-5
@@ -205,7 +219,7 @@ automation:
     formalization are credited in the sources and NOTICE.
 fidelity:
   divergences: |
-    The exponent in the double exponential changes from 253 to 128.
+    The exponent in the double exponential changes from 128 to 64.
     The theorem keeps the earlier interval, normalization and clocks.
     It asserts a lower bound on the count for target 1.
 review:
@@ -219,10 +233,10 @@ review:
 alignment:
   namespace: CollatzLocal
   statements:
-  - source: Localized positive density for target 1 with exponent 128
+  - source: Localized positive density for target 1 with exponent 64
     lean: CollatzLocal.localized_positive_density
     module: Solution
     status: proved
-    note: Proved by CollatzLocal.density7 in Level/Local/Main.lean.
+    note: Proved by CollatzLocal.density6 in Level/Six/Main.lean.
 acknowledgements: Kenny Lau and Axiom Math for the original theorem and formalization,
   Cinna Davis for work on multistep seeds, and the developers of Mathlib, Lean and Comparator.

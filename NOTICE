@@ -19,11 +19,15 @@ for word from the upstream Challenge/Basic.lean and adapts its t = 1 statements.
 The interval, time bounds and density are strengthened.
 
 Added by Rahil Banthia, with AI assistance as disclosed in formalization.yaml:
+- Level/Six/: cancellation at a binary digit, comparison of densities on
+  residue groups, nine-step routing and the count with denominator 2^(2^64).
+  The proofs adapting the mixing inequalities retain the source credits to
+  Axiom Math above.
 - Level/Dyadic/: a binary proof of cubic Fourier decay for the Syracuse offset.
-- Level/Local/: the mixing estimate, the new fixed-time schedule and the
+- Level/Local/: the mixing estimate, the earlier fixed-time schedule and the
   localized census. The files adapting the upstream shell estimates in
   CollatzPosDens/Mixing are derived from the same Axiom Math sources cited
-  above. The new count in Main.lean has denominator 2^(2^128).
+  above. The count in Main.lean has denominator 2^(2^128).
 - Level/ShortRoute/: an inverse construction using blocks of twenty steps.
 - Level/Route/: construction of a seed using binary weights and the
   Pluennecke-Petridis inequality, giving a count with denominator 2^(2^253)
