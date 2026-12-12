@@ -1,4 +1,4 @@
-A local positive-density theorem for Collatz convergence by weighted binary routing
+An explicit lower bound for Collatz convergence
 Copyright 2026 Rahil Banthia. Apache License, Version 2.0.
 
 This work builds on Kenny Lau's paper "Explicit positive lower density for the
@@ -19,6 +19,12 @@ for word from the upstream Challenge/Basic.lean and adapts its t = 1 statements.
 The interval, time bounds and density are strengthened.
 
 Added by Rahil Banthia, with AI assistance as disclosed in formalization.yaml:
+- Level/Dyadic/: a binary proof of cubic Fourier decay for the Syracuse offset.
+- Level/Local/: the mixing estimate, the new fixed-time schedule and the
+  localized census. The files adapting the upstream shell estimates in
+  CollatzPosDens/Mixing are derived from the same Axiom Math sources cited
+  above. The new count in Main.lean has denominator 2^(2^128).
+- Level/ShortRoute/: an inverse construction using blocks of twenty steps.
 - Level/Route/: construction of a seed using binary weights and the
   Pluennecke-Petridis inequality, giving a count with denominator 2^(2^253)
   in MMain.lean. The earlier signed binary construction with denominator

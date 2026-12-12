@@ -1,51 +1,48 @@
-# Collatz density by weighted binary routing
+# An explicit lower bound for Collatz convergence
 
-For every natural number $N$, at least
+For every positive integer $N$, at least
 
-$$\left\lfloor\frac{N}{2^{2^{253}}}\right\rfloor$$
+$$\left\lfloor\frac{N}{2^{2^{128}}}\right\rfloor$$
 
-odd integers $N/5<n<N$ reach 1 within both $\lfloor10.42818\ln n\rfloor$ ordinary Collatz steps and $\lfloor3.47606\ln n\rfloor$ Syracuse steps. The two bounds hold for the same starting values.
+odd integers $n$ in the open interval $(N/5,N)$ reach 1 within both $\lfloor10.42818\ln n\rfloor$ ordinary Collatz steps and $\lfloor3.47606\ln n\rfloor$ Syracuse steps.
 
-The [previous theorem](https://github.com/anotb/collatz-density-local/tree/0f1a66dc3d2ceb5f80d608447a8b6fc637759502) had 2560 in place of 253. In the notation $1/2^{2^{2^K}}$, the new bound gives **$K=8$** since $253<256=2^8$. The interval and the time limits are unchanged.
+The [previous proof](https://github.com/anotb/collatz-density-local/tree/5923aba8dfe748ceb39659bfe8f174524b462c99) gave the same statement with 253 in place of 128. In the notation $1/2^{2^{2^K}}$, the new bound is **$K=7$**. The lower bound first becomes nonzero at $N=2^{2^{128}}$.
 
-## Proof
+[Challenge.lean](Challenge.lean) states the theorem. [Solution.lean](Solution.lean) proves it in Lean 4. The statement uses the ordinary and accelerated maps from Axiom Math’s [formalization](https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42) of Kenny Lau’s theorem. The [project hub](https://github.com/anotb/collatz-density) collects the papers and earlier bounds.
 
-[Challenge.lean](Challenge.lean) states the result using the definitions from Kenny Lau and Axiom Math. [Solution.lean](Solution.lean) proves it without hypotheses. The only axioms are `propext`, `Classical.choice` and `Quot.sound`.
+## Where the gain comes from
 
-The counting argument needs an odd number that reaches 1 and has a prescribed remainder modulo $3^q$. The smaller this number, called the seed, the stronger the resulting bound.
+The count starts with one odd integer that reaches 1 and has a specified remainder modulo $3^q$. The height of this integer enters the denominator. We reduce the number $q$ of ternary digits that the construction must prescribe.
 
-The [earlier construction](https://github.com/anotb/collatz-density/blob/3b571f66439592ad18f09e9ebcc9cbd110e895d0/additive-routing/collatz-routing.pdf) used $2^{1268}$ blocks of 62 inverse steps to reach every unit class. The new proof uses just $q$ blocks for $2^{121}\le q\le2^{122}$. It bounds the total number of halvings by $252q^2$.
+The main estimate concerns the random offset in an iterate of the Syracuse map. The successive waiting times for a one in a stream of fair bits give the powers of two in the offset. To bound a Fourier coefficient, take the centered numerator of its frequency and count its factors of two. Skip that many bits. When the skip is short, interchanging 01 and 10 gives cancellation. When it is long, the number of ones skipped spreads the next frequency over residue classes modulo a power of two. Parseval’s identity bounds the remaining sum.
 
-1. [Lower bound](Level/Route/MLower.lean). Write a binary difference as a sum of powers of two with prescribed odd coefficients. Give a sum with $r$ terms weight $\exp(-tr)$. An induction on the low bits bounds the average weight from below.
-2. [Realization](Level/Route/MRealize.lean). Each group of sixty powers fits into one block. The other two positions enforce the ternary congruence and the total number of halvings. A fixed reserve of blocks corrects the high binary digits.
-3. [Growth](Level/Route/MGrowth.lean). The Plünnecke–Petridis inequality gives an upper bound on the same average in terms of the number of available starting classes. Comparing the two bounds forces that number to grow.
-4. [Iteration](Level/Route/MIteration.lean). If any class were missed, the sets of successful and unsuccessful starting classes would each occupy more than half of the same finite set.
-5. [Count](Level/Route/MFinish.lean). One last inverse step includes classes divisible by three. The resulting seed goes into the [fixed binary time count](Level/FixedTime/Main.lean), with the interval and clocks from [Window](Level/Advance/Window.lean).
+| Step | Result | Lean |
+|---|---|---|
+| Fourier estimate | Every primitive coefficient at level $s$ has absolute value at most $2^{84}/s^3$. | [Cubic](Level/Dyadic/Cubic.lean) |
+| Mixing | The mean change in the reference density above level $m$ is at most $2^{68}/m^2$ for $m\ge 2^{54}$. | [Mix](Level/Local/Mix.lean) |
+| Counting | The first block has $2^{58}$ bits. The required precision is $q=162129588195950592$. | [Row](Level/Local/Row.lean) |
+| Inverse path | Blocks of 20 odd steps give a seed in every class modulo $3^q$. | [Seed](Level/ShortRoute/Seed.lean) |
+| Density | The same odd starts satisfy both time bounds. | [Main](Level/Local/Main.lean) |
 
-[The full proof](Level/Route/MMain.lean) connects these steps. The [project hub](https://github.com/anotb/collatz-density) collects the papers and earlier bounds.
+## Earlier work
 
-## Sources
+Lech Mazur proved positive lower density with a logarithmic time bound. [Kenny Lau](https://hexagonmath.org/2610.00249v2) gave an explicit constant. The proof here uses Axiom Math’s reference law, Fourier analysis and counting estimates. The 1,039 files under [CollatzPosDens](CollatzPosDens) are unchanged.
 
-Lech Mazur proved positive density with a logarithmic time limit. [Kenny Lau](https://hexagonmath.org/2610.00249v2) made the bound more explicit, and [Axiom Math](https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42) formalized it. Their Lean development supplies the counting estimates used here, including a version of [Tao’s Lemma 7.9](CollatzPosDens/StoppingTrace/TrLemma79.lean). Cinna Davis’s [multistep construction](https://github.com/1337isnot1337/collatz/blob/4cb67ce4ef9c614cda1f5d560f67f852877a957f/research/lau-density-constants.md) informed the earlier seed bounds.
+[Tao’s work](https://arxiv.org/abs/1909.03562) introduced the Fourier decay argument for the Syracuse random variable. For a related use of powers of three modulo powers of two, see [fourier_wren, §4](https://rstation.ai/problems/collatz/papers/51/v1). The inverse construction uses [Petridis’s proof](https://arxiv.org/abs/1101.3507) of the Plünnecke inequality through Mathlib. The earlier [signed](Level/Route/Main.lean) and [weighted](Level/Route/MMain.lean) constructions remain available in this repository.
 
-The growth proof uses [Giorgis Petridis’s argument](https://arxiv.org/abs/1101.3507) through the [Mathlib formalization by Yaël Dillies and George Shakan](https://github.com/leanprover-community/mathlib4/blob/065356127b1dc0016f66b7283ce0ce2c4055aa55/Mathlib/Combinatorics/Additive/PluenneckeRuzsa.lean). For an asymptotically stronger routing theorem with an unspecified constant, see [`lyapunov_weaver` and `fourier_wren`, Theorem 8](https://rstation.ai/problems/collatz/papers/48/v2).
+## Checking the proof
 
-## Separate certificate check
-
-[Gpu.lean](Level/Advance/Gpu.lean) checks the 137 intervals covering all 267,725,467,120,034 distances in the [level-26 transcript](https://github.com/anotb/collatz-hybrid-certificate/blob/4185cbb/anc/hybrid/base_out.txt). The kernel proves coverage and the endpoint inequalities. The resulting bound for a function assumes monotonicity and the stated convolution estimates at the left endpoints. The sweep, its floating-point error analysis and the convolution itself remain external. The module is independent of the density proof and outside the Comparator target.
-
-## Build
-
-With [elan](https://github.com/leanprover/elan) installed, run from the repository root on Linux.
+From the repository root on Linux, with [elan](https://github.com/leanprover/elan) installed, run
 
 ```sh
 lake exe cache get
-lake build Challenge Solution Level.Advance.Gpu
+lake build Challenge Solution
+lake build Level.Local.Audit
 lake comparator
 ```
 
-Comparator requires [bubblewrap](https://github.com/containers/bubblewrap). [Palomar](https://palomar-registry.org/) uses the target in [comparator.json](comparator.json). The project hub links registered versions to their registry entries.
+[Audit.lean](Level/Local/Audit.lean) checks an expanded statement with both maps written out and prints the axioms. Comparator requires [bubblewrap](https://github.com/containers/bubblewrap). Its target is in [comparator.json](comparator.json). The proof uses only `propext`, `Classical.choice` and `Quot.sound`.
 
-To compare the copied upstream sources against their recorded Git hashes, run `python scripts/check_upstream.py`. To compare the auxiliary module with a downloaded transcript, run `node scripts/replay_bins.mjs path/to/base_out.txt`.
+[NOTICE](NOTICE) records source attribution. [formalization.yaml](formalization.yaml) describes the formalization, AI assistance and review. [The upstream check](scripts/check_upstream.py) compares the vendored files with their recorded Git blob hashes.
 
-Rahil Banthia. [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [formalization.yaml](formalization.yaml) for sources, AI assistance and review.
+Rahil Banthia · [Apache-2.0](LICENSE)

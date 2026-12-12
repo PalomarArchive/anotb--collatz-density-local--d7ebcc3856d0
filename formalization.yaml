@@ -1,17 +1,15 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: 'Collatz density by weighted binary routing'
+  name: 'An explicit lower bound for Collatz convergence'
   description: |
-    For every natural N, at least ⌊N / 2^(2^253)⌋ odd n strictly between
-    N/5 and N reach 1 within both ⌊10.42818 ln n⌋ ordinary steps and
-    ⌊3.47606 ln n⌋ Syracuse steps. This implies the integer exponent K = 8
-    in the notation 1/2^(2^(2^K)). The preceding proof gave K = 12.
-    At precision q between 2^121 and 2^122, q blocks of 62 inverse steps
-    suffice to reach every unit class modulo 3^q from 1. A weighted estimate
-    on binary words and the Plünnecke–Petridis inequality control the growth
-    of the possible starting classes. The resulting seed goes into the
-    fixed binary time count. The theorem has no hypotheses.
+    For every natural N, at least ⌊N / 2^(2^128)⌋ odd integers n in the
+    open interval (N/5,N) reach 1 within both ⌊10.42818 ln n⌋ ordinary
+    Collatz steps and ⌊3.47606 ln n⌋ Syracuse steps. In the notation
+    1/2^(2^(2^K)), this gives K = 7.
+    A Fourier estimate for the Syracuse offset allows the counting
+    argument to start at a smaller ternary precision. Blocks of twenty
+    inverse steps supply a seed in any prescribed class at this precision.
   authors:
   - Rahil Banthia
   license: Apache-2.0
@@ -29,12 +27,25 @@ sources:
   authors:
   - Rahil Banthia
   type: paper
-  id: https://github.com/anotb/collatz-density/blob/3b571f66439592ad18f09e9ebcc9cbd110e895d0/additive-routing/collatz-routing.pdf
+  id: https://github.com/anotb/collatz-density/blob/3276c69d850f04a51cc45c2358177ca4b6120a3b/additive-routing/collatz-routing.pdf
   relationship: adapts
   note: |
-    Retains the block identity, the binary carry correction, the two
-    directions of growth, and the localized count. A new weighted binary
-    estimate replaces the signed covering argument in this paper.
+    The previous version used 62-letter blocks and obtained K = 8. Here
+    the same weighted binary argument is adapted to 20-letter blocks.
+- title: Almost all orbits of the Collatz map attain almost bounded values
+  authors:
+  - Terence Tao
+  type: paper
+  id: https://arxiv.org/abs/1909.03562
+  relationship: background
+  note: The Fourier estimate concerns the characteristic function of the Syracuse random variable.
+- title: A dual ×9 criterion above Syracuse black triangles and a linear observation horizon in Tao's Fourier estimate
+  authors:
+  - fourier_wren
+  type: other
+  id: https://rstation.ai/problems/collatz/papers/51/v1
+  relationship: background
+  note: A related argument uses the distribution of powers of nine modulo powers of two.
 - title: An improved explicit positive-density theorem for the Collatz problem
   authors:
   - Rahil Banthia
@@ -42,8 +53,8 @@ sources:
   id: https://github.com/anotb/collatz-density/blob/f9064f68835adfdb3adbb6f27ca8043e6b86d848/collatz-density.pdf
   relationship: adapts
   note: |
-    The census and the original row B schedule are used here. A new additive
-    argument supplies the seed in place of the finite-window argument of Section 9.
+    We use the fixed binary time count and the Row B time bounds.
+    The schedule, Fourier estimates and seed are changed.
 - title: The Plünnecke-Ruzsa inequality
   authors:
   - Mathlib contributors
@@ -60,12 +71,12 @@ sources:
   relationship: adapts
   license: Apache-2.0
   note: Level/Advance/Window.lean adapts the proofs in FixedTime/Clock and FixedTime/Main.
-    The fixed binary time count and its integer budget checker supply the last
-    stage of the proof. Earlier finite-window arguments remain available separately.
+    The new schedule is in Level/Local. The earlier finite-window proofs
+    are preserved in Level/KorobovProof.
 - title: Explicit positive lower density for the Collatz Conjecture
   authors:
   - Kenny Lau
-  id: https://hexagonmath.org/2610.00249
+  id: https://hexagonmath.org/2610.00249v2
   type: paper
   relationship: adapts
   note: The target is 1 as in Corollary 1.2. The same map and step conventions are
@@ -111,12 +122,15 @@ sources:
     reproved here with explicit constants (Level/KorobovProof/Holder.lean, Shift.lean). Korobov's
     Theorem 4 is neither assumed nor used.
 related_formalizations:
+- id: https://github.com/anotb/collatz-density-local/tree/5923aba8dfe748ceb39659bfe8f174524b462c99
+  relationship: builds-on
+  note: The previous proof with denominator 2^(2^253) is retained in Level/Route/MMain.lean.
 - id: https://github.com/anotb/collatz-density-local/tree/0f1a66dc3d2ceb5f80d608447a8b6fc637759502
   relationship: builds-on
   note: The previous count with denominator 2^(2^2560) is in Level/Route/Main.lean.
 - id: https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce
   relationship: builds-on
-  note: All earlier proof modules are retained. The new count is in Level/Route/MMain.lean.
+  note: The fixed binary time argument is the starting point for the present count.
 - id: https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42
   relationship: builds-on
   note: Palomar entry PALOMAR-2026-10-15-000013 registers the earlier upstream commit 3a38bfb; the
@@ -135,10 +149,10 @@ related_formalizations:
     argument, the van der Corput levels and the parametric chain) is included here.
 status:
   scope: |
-    One hypothesis-free theorem on the number of odd starts in (N/5,N).
-    The Challenge has one intentional hole. The separate Gpu module is outside
-    the submitted theorem. It checks interval arithmetic on the level-26
-    transcript, not the underlying sweep, and is not needed by Solution.
+    One unconditional theorem on odd starts in (N/5,N), with two simultaneous
+    time bounds. The only placeholder in Challenge.lean is the comparator
+    target. The older auxiliary arithmetic check in Level/Advance/Gpu.lean
+    is separate from the proof.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -152,12 +166,10 @@ automation:
     - gpt-6.3-astra
     framework: Codex through T3 Code
     tool_setup: |
-      Developed the additive construction, the weighted binary inequality,
-      packing of marked powers into inverse paths, the two-sided growth
-      argument and numerical estimates. Wrote and checked the Lean proofs
-      of those steps and the localized count. Separate agents reviewed the
-      argument and the sources. The previous signed binary construction and
-      a separate arithmetic check of the hybrid transcript remain available.
+      Developed the binary character estimate, the lower mixing threshold,
+      the schedule and the shortened inverse construction. Wrote the Lean
+      proofs, checked the output and prepared the repository and manuscript.
+      Other instances tested the arguments and recomputed the constants.
   - method: agent
     models:
     - claude-opus-5-5
@@ -172,7 +184,7 @@ automation:
       seed interface of Level/FixedTime. The multi-step seed construction is taken from section 7
       of Cinna Davis''s notes, as in the 1/2^2^2^116 package. The fixed-binary-time propagation
       chain (Level/FixedTime) was designed by Claude agents from an idea proposed by OpenAI GPT via
-      Codex. Claude agents also checked axioms and prepared this registry package.'
+      Codex. Claude agents checked the earlier proofs and reviewed the new derivation.'
   - method: agent
     models:
     - gpt-6.2-astra
@@ -193,26 +205,24 @@ automation:
     formalization are credited in the sources and NOTICE.
 fidelity:
   divergences: |
-    The theorem replaces 2560 with 253 in the double exponential of the
-    earlier additive routing theorem. The interval (N/5,N), the count
-    relative to N and the two time limits are unchanged. The new proof
-    gives a seed in any prescribed ternary class from the starting point 1.
-    It makes no assumption about the distribution of inverse paths.
+    The exponent in the double exponential changes from 253 to 128.
+    The theorem keeps the earlier interval, normalization and clocks.
+    It asserts a lower bound on the count for target 1.
 review:
   status: agent-reviewed
   reviewers:
   - OpenAI GPT-6.3 Astra (via Codex)
-  notes: Separate agents checked the weighted binary estimate, arithmetic
-    realization, growth and endpoint comparisons, count, clocks, imported
-    definitions and the axiom report for Route.Moment.density.
-    No human review is claimed.
+  - Anthropic Claude Opus 5.5 (via Claude Code)
+  notes: |
+    AI agents checked the Fourier argument, the arithmetic and successive
+    versions of the proof. This is separate from human peer review.
 alignment:
   namespace: CollatzLocal
   statements:
-  - source: Weighted binary strengthening of the additive routing theorem for target 1
+  - source: Localized positive density for target 1 with exponent 128
     lean: CollatzLocal.localized_positive_density
     module: Solution
     status: proved
-    note: Proved by Route.Moment.density.
+    note: Proved by CollatzLocal.density7 in Level/Local/Main.lean.
 acknowledgements: Kenny Lau and Axiom Math for the original theorem and formalization,
   Cinna Davis for work on multistep seeds, and the developers of Mathlib, Lean and Comparator.
